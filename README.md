@@ -8,29 +8,41 @@ EcoTrack helps individuals track, understand, and reduce their estimated carbon 
 - **Authentication & Demo Mode**: Sign up with simple onboarding (location, units, goal), sign in, password reset, or instant **Demo Mode** pre-loaded with 60 days of clearly labeled sample activities.
 - **Dashboard**: Rolling 30-day total, weekly and daily summaries, interactive Recharts emissions trend area chart (`7 / 30 / 60 days`), category donut chart, monthly budget meter with alerts, personalized recommendation cards, achievement badges, and recent activity table.
 - **Activity Tracker**: Full add, edit, delete, search, filter, and sort across transportation, food, and household energy with live calculation preview and expandable factor source/assumptions audit rows.
-- **AI Recommendations**: Integrates **Groq API** via `/api/recommendations/generate` when `GROQ_API_KEY` is set on the server, falling back cleanly to the built-in rule-based pattern analyzer.
-- **Carbon Budget**: Configure monthly target (kg CO₂e), per-category allocations, and alert threshold warnings.
-- **Achievements**: Earn points and unlock 9 progressive badges based on verified logged actions and streaks.
+- **AI Recommendations**: Integrates **Gemini AI** (with **Groq API** and rule-based fallbacks) via `/api/recommendations/generate` with caching, deduplication, cooldown handling, practical action steps, and completed savings tracking.
+- **Carbon Budget**: Configure monthly target (kg CO₂e), balanced per-category allocations with auto-balance validation, and alert threshold warnings.
+- **Eco Score & Monthly Challenges**: Live 0–100 Eco Score breakdown and five auto-tracked rolling 30-day sustainability challenges.
+- **Achievements**: Earn points across unlocked badges, sustainable activities, completed recommendations, and challenges.
 - **Reports & CSV Export**: Filter by date range and category, compare period-over-period changes, and download formula-safe CSV exports.
 - **Light & Dark Themes**: Nature-inspired forest green, sage, off-white, and charcoal palette with full dual-theme contrast pairing.
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` if configuring external integrations:
+Copy `.env.example` to `.env` (or configure in Vercel Project Settings → Environment Variables):
 
-- `GROQ_API_KEY` *(optional)*: Enables live personalized AI recommendations via Groq API.
+- `GEMINI_API_KEY` *(recommended)*: Enables personalized AI recommendations via Gemini Interactions API.
+- `GROQ_API_KEY` *(optional)*: Secondary AI provider fallback for recommendations.
 - `GROQ_MODEL` *(optional)*: Defaults to `llama-3.1-8b-instant`.
 - `CARBON_INTERFACE_API_KEY` *(optional)*: Enables live Carbon Interface API electricity estimates (local DEFRA/EPA/OWID/IPCC factors are always used as fallback).
-- `SESSION_SECRET` *(optional)*: HMAC secret for signing in-memory session tokens (falls back to CSPRNG bytes).
+- `SESSION_SECRET` *(recommended on Vercel)*: Stable random secret (16+ chars) for signing session tokens across serverless instances.
 
 All API keys remain strictly on the server and are never exposed to the browser bundle.
+
+## Deploying to Vercel
+
+This project includes `vercel.json` and `api/index.ts` so Vercel routes `/api/*` requests to the Express backend automatically while serving the Vite frontend from `dist/`:
+
+1. Push the updated code to your connected GitHub repository.
+2. In Vercel Project Settings → Environment Variables, add `GEMINI_API_KEY` and `SESSION_SECRET` (and optional `GROQ_API_KEY` / `CARBON_INTERFACE_API_KEY`).
+3. Redeploy on Vercel.
+
+**Important persistence note:** Built-in custom user accounts are stored in server memory, which resets across Vercel serverless cold starts and separate function instances. Demo Mode persists locally in the browser. For permanent multi-device account persistence on Vercel, connect a persistent database (such as PostgreSQL/Neon or Firebase Auth + Firestore).
 
 ## Local Development
 
 ```bash
 npm install
 npm run dev      # Starts Express + Vite dev server on http://localhost:3000
-npm test         # Runs emission, stats, recommendation, achievement, and CSV tests
+npm test         # Runs emission, budget, Eco Score, challenge, and CSV tests
 npm run lint     # Type-checks with TypeScript
 npm run build    # Builds production bundle into dist/
 ```

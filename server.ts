@@ -709,7 +709,7 @@ function hydrateUserRecommendations(user: StoredUser): RecommendationItem[] {
 // Express App
 // ---------------------------------------------------------------------------
 
-async function createServer() {
+export function createExpressApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
@@ -1194,6 +1194,13 @@ async function createServer() {
     res.send(csv);
   });
 
+  return app;
+}
+
+export const app = createExpressApp();
+export default app;
+
+async function startStandaloneServer() {
   // Serve Vite dev middleware in development, static dist in production
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
@@ -1218,7 +1225,9 @@ async function createServer() {
   });
 }
 
-createServer().catch((err) => {
-  console.error('Failed to start EcoTrack server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startStandaloneServer().catch((err) => {
+    console.error('Failed to start EcoTrack server:', err);
+    process.exit(1);
+  });
+}

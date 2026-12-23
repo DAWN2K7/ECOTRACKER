@@ -256,6 +256,21 @@ export function useEcoTrackStore() {
     }
   }, []);
 
+  const readJsonSafe = async (res: Response): Promise<Record<string, any>> => {
+    const text = await res.text();
+    if (!text) return {};
+    try {
+      return JSON.parse(text) as Record<string, any>;
+    } catch {
+      return {
+        error:
+          res.status >= 400
+            ? `Authentication API returned an unexpected response (${res.status}). Check that /api routes are deployed correctly.`
+            : 'Unexpected non-JSON response from server.',
+      };
+    }
+  };
+
   const signup = useCallback(
     async (payload: {
       email: string;
@@ -272,8 +287,8 @@ export function useEcoTrackStore() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
-        if (!res.ok) {
+        const data = await readJsonSafe(res);
+        if (!res.ok || !data.token || !data.user) {
           throw new Error(data.error || 'Unable to create account.');
         }
         tokenRef.current = data.token;
@@ -315,8 +330,8 @@ export function useEcoTrackStore() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await readJsonSafe(res);
+      if (!res.ok || !data.token || !data.user) {
         throw new Error(data.error || 'Invalid email or password.');
       }
       tokenRef.current = data.token;
