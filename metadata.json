@@ -1,0 +1,6 @@
+{
+  "name": "EcoTrack – Personal Carbon Footprint Tracker",
+  "description": "Track, understand, and reduce your carbon emissions from transportation, food, and household energy with personalized recommendations, carbon budgets, and achievements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
